@@ -5,11 +5,11 @@ In this step we filter to the idorg table (compact) using the user-provided cura
 We output two forms of the reduced-but-augmented idorg input.  Below is the compact form (IDs joined into a single string).  The long form simply splits the IDs and recodes with one ID per line, but we never used it.
 
 The table includes...
-  + SpeciesBinomial the only input in the user curated species list.
-  + group related to the `shortname` database identifier
-  + exact TRUE for `match()`, FALSE for `agrep()` and NA for unmatched
-  + org the organism name in the the GenBank database (from `idorg` input)
-  + id concatenated IDs for this organism (from `idorg` input)
+  + *SpeciesBinomial* the only input in the user curated species list.
+  + *group* related to the `shortname` database identifier
+  + *exact* TRUE for `match()`, FALSE for `agrep()` and NA for unmatched
+  + *org* the organism name in the the GenBank database (from `idorg` input)
+  + *id* concatenated IDs for this organism (from `idorg` input)
 ```
    SpeciesBinomial        group        exact org                    id                                                  
    <chr>                  <chr>        <lgl> <chr>                  <chr>                                               
@@ -24,3 +24,34 @@ The table includes...
  9 Panthea acronyctoides  invertebrate TRUE  Panthea acronyctoides  KC175531 KC175532 KC175533 KC175534 KC175535 KC1755…
 10 Argiope aurantia       invertebrate TRUE  Argiope aurantia       AB310501 AB310537 AB324119 AB324148 AB379149 AB3791…
 ```
+
+## Configuration
+
+The configuration provides no surprises: the input curated list and the input `idorg` files are explicitly identified.
+
+```
+version: idorg_reducer.000
+verbose: true
+input:
+ species_list: /mnt/storage/data/edna/mednaTaxaRef/egrey/input/GNRMaineSpecies_May2024.csv
+ name: species   # this provides the name of the column of interest - the binomial species name
+ sentence_case: yes
+ deduplicate: yes
+ groupings: default  ## ignored for now
+ idorg: 
+   invertebrate: /mnt/storage/data/edna/mednaTaxaRef/egrey/data/idorg/idorg.000_invertebrate_compact.csv.gz
+   plant: /mnt/storage/data/edna/mednaTaxaRef/egrey/data/idorg/idorg.000_plant_compact.csv.gz
+   vertebrate: /mnt/storage/data/edna/mednaTaxaRef/egrey/data/idorg/idorg.000_vertebrate_compact.csv.gz
+   mammalian: /mnt/storage/data/edna/mednaTaxaRef/egrey/data/idorg/idorg.000_mammalian_compact.csv.gz
+   rodent: /mnt/storage/data/edna/mednaTaxaRef/egrey/data/idorg/idorg.000_rodent_compact.csv.gz
+output:
+  path: /mnt/storage/data/edna/mednaTaxaRef/egrey/data/idorg
+```
+
+## Invocation
+
+```
+$ Rscript /path/to/idorg_reducer.R /path/to/configuration.yaml
+```
+
+If you are using a PBS-style scheduler then you might want to adapt the `idorg_reducer.sh` script to suit you own needs.
