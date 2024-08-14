@@ -60,3 +60,4 @@ restez:
    rodent: "8"
 ```
 
+We provide an example companion shell script `restez_build_db.sh` if you are operating on a system that provides scheduling services.
