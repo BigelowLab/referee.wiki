@@ -19,7 +19,7 @@ The input must consist of a data frame with a user-specified column name that co
 
 ## Output
 
-Two compressed text CSV files may be output: `<name>-taxa.csv.gz` and `<name>-taxa-lost.csv.gz`. `<name> is drawn for the version info in the configuration.  The latter file lists the input values that found no match in the database; of course, it is not written if no records are lost.  The former is the part used in downstream steps. Below is a glimpse of its output...
+Two compressed text CSV files may be output: `<version>-taxa.csv.gz` and `<version>-taxa-lost.csv.gz`. `<version>` is drawn for the version info in the configuration (see below).  The latter file lists the input values that found no match in the database; of course, it is not written if no records are lost.  The former file is the part used in downstream steps. Below is a glimpse of its output...
 
 ```
 Rows: 18,039
