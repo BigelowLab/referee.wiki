@@ -19,7 +19,7 @@ The input must consist of a data frame with a user-specified column name that co
 
 ## Output
 
-Two compressed text CSV files may be output: `<name>-taxa.csv.gz` and `<name>-taxa-lost.csv.gz`.  The latter lists the input values that found no match in the database; it is not written is no records are lost.  The former is the part used in downstream steps. Below is a glimpse of the output...
+Two compressed text CSV files may be output: `<name>-taxa.csv.gz` and `<name>-taxa-lost.csv.gz`. `<name> is drawn for the version info in the configuration.  The latter file lists the input values that found no match in the database; of course, it is not written if no records are lost.  The former is the part used in downstream steps. Below is a glimpse of its output...
 
 ```
 Rows: 18,039
@@ -41,9 +41,53 @@ $ genus           <chr> "Acanthis", "Accipiter", "Agelaius", "Aix", "Ammodramu�
 $ genus_id        <chr> "37604", "8956", "9190", "8831", "69261", "8835", "883…
 $ species         <chr> "Acanthis hornemanni", "Accipiter striatus", "Agelaius…
 $ species_id      <chr> "90719", "56330", "39638", "8833", "135422", "28680", …
-
 ``` 
 
 ## Configuration
 
+The configuration file is a text based YAML formatted file as shown in the example below. Most of the items are self-explanatory, but a number deserve special mention.
+
++ **subsample** for development purposes, if might be useful to run just a sample of say 1000 of the input records.  Set `subsample` to the desired subsample size.  Otherwise, set it to `~` to indicate you want to run the script on the entire input. 
+
++ **sentence_case** and **deduplicate** set these to modify the input to "Sentence case" and to remove duplicates (which are not counted in the lost taxa output file).  (Note that TRUE = True = true = yes and FALSE = False = false = no.)
+
++ **chunk** to optimize the requests, we divide the task into chunks of records of this size.  We found 100 per file was sufficiently quick without bogging down.
+
++ **sleep** typical of remote requests, rapidly firing requests will annoy the server.  Adding a momentary pause is a good way to not be annoying, so a 2-second sleep is what we suggest.  
+
++ **taxa** here you are specifying the taxonomic details you want to retrieve.
+
+```
+version: taxizer.002
+verbose: true
+input:
+  filename: /mnt/storage/data/edna/mednaTaxaRef/egrey/input/GNRMaineSpecies_May2024.csv
+  name: species
+  sentence_case: yes
+  deduplicate: yes
+  subsample: ~   # for development or ~ to use full list
+tax_db:
+  db: ncbi
+  overwrite: false
+  chunk: 100
+  sleep: 2
+  taxa:
+  - superkingdom
+  - kingdom
+  - phylum
+  - class
+  - order
+  - family
+  - genus
+  - species
+output:
+  path: /mnt/storage/data/edna/mednaTaxaRef/egrey/data/taxa
+```
+
 ## Invocation
+
+```
+$ Rscript /path/to/taxizer.R /path/to/configuration.yaml
+```
+
+If you have access to a PBS_style scheduler, you can use the `taxizer.sh` script as an example to run in that environment.
